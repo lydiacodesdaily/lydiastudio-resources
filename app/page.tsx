@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import ResourceCard from "@/components/ResourceCard";
 import type { Resource, Category, SupportNeed, SensoryLoad, SetupEffort, PriceType } from "@/types/resource";
 import { SUPPORT_NEED_LABELS, CATEGORY_LABELS } from "@/types/resource";
@@ -48,6 +48,7 @@ export default function Home() {
   const [featuredOnly, setFeaturedOnly] = useState(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [selectedFeelingGroup, setSelectedFeelingGroup] = useState<string | null>(null);
+  const introRef = useRef<HTMLDivElement>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   const availableSupportNeeds = useMemo(() => {
@@ -171,14 +172,16 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Handle scroll-to-top button visibility
+  // Expanding filters changes their height. Float the shortcut only once
+  // the entire introduction and filter panel have scrolled above the viewport.
   useEffect(() => {
-    const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 600);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const intro = introRef.current;
+    if (!intro) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowScrollTop(!entry.isIntersecting);
+    });
+    observer.observe(intro);
+    return () => observer.disconnect();
   }, []);
 
   if (!dataExists) {
@@ -229,11 +232,11 @@ export default function Home() {
     selectedPriceType !== "all" || selectedSetupEffort !== "all" || selectedSensoryLoad !== "all" || featuredOnly;
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--background)' }}>
+    <div className="min-h-screen max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12" style={{ background: 'var(--background)' }}>
       {/* Subtle breadcrumb */}
-      <div className="fixed top-4 left-4 sm:top-6 sm:left-6 z-10">
+      <div className="absolute top-4 left-4 sm:top-6 sm:left-6">
         <a
-          href="https://lydiastud.io"
+          href="https://lydiastudio.io"
           target="_blank"
           rel="noopener noreferrer"
           className="text-xs sm:text-sm transition-colors flex items-center gap-1.5"
@@ -278,7 +281,7 @@ export default function Home() {
         <span className="text-lg" aria-hidden="true">↑</span>
       </button>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div ref={introRef}>
         <header className="mb-12 max-w-3xl">
           <div className="mb-3 text-sm" style={{ color: 'var(--muted)' }}>
             By Liddy 🦥✨ (Lydia Studio)
@@ -540,7 +543,9 @@ export default function Home() {
             </button>
           )}
         </div>
+      </div>
 
+      <div>
         {filteredResources.length === 0 ? (
           <div className="text-center py-16 rounded-2xl border" style={{
             background: 'var(--card-bg)',
