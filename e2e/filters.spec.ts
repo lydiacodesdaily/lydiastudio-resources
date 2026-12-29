@@ -48,3 +48,19 @@ for (const viewport of [{ width: 375, height: 667 }, { width: 1112, height: 619 
     });
   });
 }
+
+test("search can recover from no results without reloading", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route("https://www.google.com/s2/**", route => route.abort());
+  expect((await page.goto("/"))?.ok()).toBe(true);
+  const search = page.getByPlaceholder("Search for something specific...");
+  const first = page.getByRole("heading", { level: 3 }).first();
+  await expect(first).toBeVisible();
+  await search.fill("unmatched-resource-00891");
+  await expect(first).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear filters and start over" }).click();
+  await expect(search).toHaveValue("");
+  await expect(first).toBeVisible();
+  expect(errors).toEqual([]);
+});

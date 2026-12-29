@@ -40,3 +40,6 @@ Detailed documentation lives in `/docs`.
 ## License
 
 MIT
+## Production releases
+
+Vercel requires the GitHub job `Production readiness` on the same commit before assigning production domains. Keep this name stable. Push through main, watch Actions and verify the live deployment SHA. Fix failures and rerun checks. Do not force-promote or deploy from a local directory. Run `npm ci`, `npx tsc --noEmit`, `npm run build` and `CI=true npm run test:e2e` to reproduce the release checks with Chrome and Playwright WebKit installed.
