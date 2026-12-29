@@ -33,7 +33,7 @@ jobs:
 
   safari:
     name: Apple Safari
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -45,6 +45,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: sudo /usr/bin/safaridriver --enable
+      - run: /usr/bin/safaridriver --version
       - run: python -m pip install selenium==4.34.2
       - run: npm ci
       - run: npm run build
